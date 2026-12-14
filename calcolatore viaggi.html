@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatore viaggi — Direzione Marketing Esterna</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141B26'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-weight='900' font-size='30' fill='%23F3EFE6' text-anchor='middle'%3EDM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900;1,9..144,600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#141B26; --bone:#F3EFE6; --paper:#F8F5EE; --rust:#B8420E; --brass:#A88A4E;
+    --graphite:#2B2B2B; --fog:#8C8C86; --line:#DED8CB; --line-dark:#2A3342;
+    --serif:'Fraunces',Georgia,'Times New Roman',serif;
+    --grotesk:'Space Grotesk','Inter',system-ui,sans-serif;
+    --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bone)}
+  body{margin:0;font-family:var(--sans);background:var(--bone);color:var(--graphite);-webkit-font-smoothing:antialiased;line-height:1.5}
+  .wrap{max-width:1160px;margin:0 auto}
+  .num{font-family:var(--grotesk);font-weight:700;font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:var(--grotesk);font-weight:500;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--fog)}
+
+  /* HERO */
+  header{background:var(--navy);color:var(--bone);padding:36px 28px 110px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line-dark);padding-bottom:22px}
+  .lockup{display:flex;align-items:center;gap:14px}
+  .mark{font-family:var(--serif);font-weight:900;font-size:26px;line-height:1;border:1.5px solid var(--bone);padding:7px 9px 5px}
+  .lockup .t1{font-family:var(--grotesk);font-weight:500;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase}
+  .lockup .t2{font-size:13px;color:var(--fog)}
+  .topbar .eyebrow{color:var(--fog)}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(34px,5.2vw,62px);line-height:1.02;letter-spacing:-.01em;margin:56px 0 18px;max-width:820px}
+  h1 em{font-style:normal;color:var(--brass)}
+  .claim{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(17px,2vw,21px);color:#D9D3C6;max-width:700px;margin:0}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:48px;border-top:1px solid var(--line-dark)}
+  .stat{padding:20px 24px 0 0}
+  .stat + .stat{padding-left:24px;border-left:1px solid var(--line-dark)}
+  .stat b{display:block;font-family:var(--grotesk);font-weight:700;font-size:clamp(26px,3.4vw,40px);color:var(--brass);line-height:1.1}
+  .stat span{font-size:13.5px;color:#B9B4A9}
+
+  /* LAYOUT */
+  main{margin-top:-64px;padding:0 28px 64px}
+  .panel{background:var(--paper);border:1px solid var(--line);padding:34px;margin-bottom:24px}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+  h2{font-family:var(--serif);font-weight:900;font-size:clamp(22px,2.4vw,28px);line-height:1.15;color:var(--navy);margin:6px 0 0}
+  .sub{color:var(--fog);font-size:14.5px;margin:6px 0 0;max-width:640px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+  label{display:block;font-family:var(--grotesk);font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--fog);margin-bottom:8px}
+  .field{position:relative}
+  input[type=number],input[type=text]{width:100%;padding:13px 40px 13px 14px;border:1px solid var(--line);border-radius:2px;background:var(--bone);font-family:var(--grotesk);font-weight:500;font-size:17px;color:var(--navy);transition:border-color .15s,background .15s}
+  input[type=text]{font-family:var(--sans);font-size:16px;padding-right:14px}
+  input:hover{border-color:#CFC7B6}
+  input:focus{outline:none;border-color:var(--navy);background:#fff9}
+  .unit{position:absolute;right:14px;bottom:14px;color:var(--fog);font-family:var(--grotesk);font-weight:500;font-size:14px;pointer-events:none}
+  .derived{border-bottom:2px solid var(--brass);padding:11px 2px 10px;font-family:var(--grotesk);font-weight:700;font-size:20px;color:var(--brass)}
+  .sep{height:1px;background:var(--line);margin:30px 0}
+  .toggle{display:inline-flex;align-items:center;gap:10px;font-size:14.5px;font-weight:500;color:var(--graphite);cursor:pointer;user-select:none;margin-bottom:18px;text-transform:none;letter-spacing:0;font-family:var(--sans)}
+  .toggle input{width:18px;height:18px;accent-color:var(--navy)}
+  .feegrid.off{opacity:.35;pointer-events:none}
+  .seg{display:inline-flex;border:1px solid var(--navy)}
+  .seg button{background:transparent;color:var(--navy);border:none;padding:9px 14px;font-size:12px;border-radius:0}
+  .seg button.on{background:var(--navy);color:var(--bone)}
+  .sc-head .mult{font-size:13px;color:var(--fog);margin-top:4px}
+
+  /* SCENARIOS */
+  .scenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:0;margin-bottom:24px;border:1px solid var(--line);background:var(--paper)}
+  .sc{display:flex;flex-direction:column}
+  .sc + .sc{border-left:1px solid var(--line)}
+  .sc-head{padding:24px 28px 22px;border-bottom:1px solid var(--line)}
+  .sc-head .idx{display:flex;justify-content:space-between;align-items:center}
+  .sc-head .idx .eyebrow{color:var(--brass)}
+  .sc-head .pill{font-family:var(--grotesk);font-weight:700;font-size:13px;color:var(--navy);border:1px solid var(--navy);padding:4px 10px}
+  .sc-head .name{font-family:var(--serif);font-weight:900;font-size:24px;color:var(--navy);margin-top:10px;line-height:1.1}
+  .sc.feat .sc-head{background:var(--navy)}
+  .sc.feat .sc-head .name{color:var(--bone)}
+  .sc.feat .sc-head .pill{color:var(--bone);border-color:var(--bone)}
+  .sc-body{padding:6px 28px 8px;flex:1}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px dotted var(--line);font-size:14.5px}
+  .row:last-child{border-bottom:none}
+  .row span{color:var(--fog)}
+  .row b{font-family:var(--grotesk);font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .row.minus b{color:var(--graphite);font-weight:500}
+  .net{margin:10px 28px 0;padding:22px 0 20px;border-top:2px solid var(--navy);border-bottom:1px solid var(--line)}
+  .net .eyebrow{font-size:11px}
+  .net .val{font-family:var(--grotesk);font-weight:700;font-size:44px;line-height:1.05;color:var(--brass);margin-top:6px;font-variant-numeric:tabular-nums}
+  .net.neg .val{color:var(--rust)}
+  .net .year{font-size:13.5px;color:var(--fog);margin-top:6px}
+  .net .year b{font-family:var(--grotesk);color:var(--navy);white-space:nowrap}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;padding:6px 28px 26px}
+  .kpi{padding:14px 0 0}
+  .kpi:nth-child(odd){padding-right:12px}
+  .kpi small{display:block;font-size:12px;color:var(--fog)}
+  .kpi b{font-family:var(--grotesk);font-weight:700;font-size:19px;color:var(--navy)}
+
+  /* TABLE */
+  .compare{width:100%;min-width:560px;border-collapse:collapse;font-size:15px}
+  .compare th,.compare td{padding:13px 12px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .compare td{font-family:var(--grotesk);font-weight:500;color:var(--navy)}
+  .compare th:first-child,.compare td:first-child{text-align:left;font-family:var(--sans);color:var(--fog);font-weight:500;padding-left:0}
+  .compare th{font-family:var(--grotesk);font-weight:500;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fog)}
+  .compare tr.total td{font-weight:700;font-size:17px;border-bottom:none}
+  .compare tr.total:first-of-type td{border-top:2px solid var(--navy)}
+  .compare tr.total td:first-child{color:var(--navy);font-weight:600}
+  .compare td.pos{color:var(--brass)} .compare td.neg{color:var(--rust)}
+
+  /* GUARANTEE / BREAK-EVEN */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}
+  .duo .panel{margin:0}
+  .figure{font-family:var(--grotesk);font-weight:700;font-size:56px;line-height:1;color:var(--brass);margin:18px 0 12px}
+  .prose{color:var(--graphite);font-size:15px;margin:0}
+  .prose b{font-family:var(--grotesk);color:var(--navy)}
+  .guar-in{width:180px;margin-top:18px}
+  .panel.dark{background:var(--navy);border-color:var(--navy);color:var(--bone)}
+  .panel.dark h2{color:var(--bone)}
+  .panel.dark .prose{color:#D9D3C6}
+  .panel.dark .prose b{color:var(--bone)}
+  .panel.dark .prose b.accent{color:var(--brass)}
+  .panel.dark label{color:var(--fog)}
+  .panel.dark input{background:transparent;border-color:var(--line-dark);color:var(--bone)}
+  .panel.dark input:focus{border-color:var(--brass)}
+
+  .note{font-family:var(--serif);font-style:italic;font-weight:600;font-size:17px;color:var(--navy);margin:0 0 10px}
+  .fine{font-size:13.5px;color:var(--fog);margin:0}
+
+  .actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:36px}
+  button{font-family:var(--grotesk);font-weight:700;font-size:14px;letter-spacing:.02em;text-transform:uppercase;padding:15px 22px;border-radius:2px;cursor:pointer;transition:transform .15s,background .15s,color .15s}
+  button:active{transform:translateY(1px)}
+  .btn-primary{background:var(--rust);color:var(--bone);border:1px solid var(--rust)}
+  .btn-primary:hover{background:#9E380B}
+  .btn-ghost{background:transparent;color:var(--navy);border:1px solid var(--navy)}
+  .btn-ghost:hover{background:var(--navy);color:var(--bone)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--navy);color:var(--bone);font-family:var(--grotesk);font-weight:500;padding:12px 18px;font-size:14px;transition:all .25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{border-top:1px solid var(--line);padding:28px;text-align:center;font-size:13px;color:var(--fog)}
+  footer a{color:var(--navy);font-weight:600;text-decoration:none;border-bottom:1px solid var(--brass)}
+  .print-only{display:none}
+
+  @media (max-width:860px){
+    .duo{grid-template-columns:1fr}
+    .sc + .sc{border-left:none;border-top:1px solid var(--line)}
+  }
+  @media (max-width:600px){
+    header{padding:26px 20px 96px} main{padding:0 14px 48px} .panel{padding:24px 20px}
+    .topbar .eyebrow{display:none}
+    .stats{grid-template-columns:1fr} .stat + .stat{border-left:none;padding-left:0;border-top:1px solid var(--line-dark);margin-top:16px}
+    .sc-head,.sc-body{padding-left:20px;padding-right:20px} .net{margin:10px 20px 0} .kpis{padding:6px 20px 22px}
+    .figure{font-size:44px}
+  }
+  @media (max-width:360px){ h1{font-weight:700} }
+  @media print{
+    @page{margin:12mm}
+    body,html{background:#fff}
+    header,.sc.feat .sc-head,.panel.dark{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    header{padding:24px 24px 30px} main{margin-top:20px;padding:0}
+    .no-print{display:none!important} .print-only{display:block}
+    .panel,.sc,.duo{break-inside:avoid}
+  }
+  .disc{margin-top:26px;padding-top:16px;border-top:1px solid var(--line-dark);font-size:13px;color:#A9A49A;max-width:760px}
+  .disc b{color:var(--bone);font-weight:600}
+  .group{margin-top:8px}
+  .group + .group{margin-top:30px}
+  .scen-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .scen-in .col{border-top:2px solid var(--navy);padding-top:14px}
+  .scen-in .col h4{font-family:var(--serif);font-weight:900;font-size:19px;color:var(--navy);margin:0 0 12px}
+  .scen-in .col .field + .field{margin-top:12px}
+  .be-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:end}
+  .be-num{font-family:var(--grotesk);font-weight:700;font-size:72px;line-height:.95;color:var(--brass)}
+  .be-num small{font-size:20px;color:var(--navy);margin-left:8px}
+  .be-meta{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .be-meta div{border-top:1px solid var(--line);padding-top:10px}
+  .be-meta small{display:block;font-size:12px;color:var(--fog)}
+  .be-meta b{font-family:var(--grotesk);font-size:22px;color:var(--navy)}
+  .bars{display:grid;gap:22px}
+  .bar-row h5{font-family:var(--serif);font-weight:900;font-size:17px;color:var(--navy);margin:0 0 8px}
+  .bar{display:grid;grid-template-columns:170px 1fr 110px;align-items:center;gap:12px;font-size:13.5px;margin-top:6px}
+  .bar span{color:var(--fog)}
+  .bar .track{height:14px;background:#ECE6DA;position:relative}
+  .bar .fill{position:absolute;left:0;top:0;bottom:0}
+  .bar .fill.dep{background:var(--brass)} .bar .fill.spend{background:var(--graphite)}
+  .bar b{font-family:var(--grotesk);text-align:right;color:var(--navy)}
+  .chart{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;color:var(--graphite);margin-top:10px}
+  .legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:8px}
+  .pros{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}
+  .pros div{border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+  .pros b{display:block;font-family:var(--grotesk);color:var(--navy);margin-bottom:4px}
+  .exp{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:start}
+  .exp .big{font-family:var(--grotesk);font-weight:700;font-size:52px;line-height:1;color:var(--brass)}
+  .exp .big small{display:block;font-size:13px;color:var(--fog);font-weight:500;margin-top:6px}
+  .mk{position:fixed;right:20px;bottom:20px;width:340px;background:var(--navy);color:var(--bone);padding:20px 22px;z-index:50;box-shadow:0 12px 40px rgba(0,0,0,.3);display:none;font-size:13.5px}
+  .mk.show{display:block}
+  .mk h6{margin:0 0 12px;font-family:var(--grotesk);font-weight:500;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+  .mk table{width:100%;border-collapse:collapse}
+  .mk td{padding:6px 0;border-bottom:1px solid var(--line-dark)}
+  .mk td + td{text-align:right;font-family:var(--grotesk);font-weight:700}
+  .mk p{margin:10px 0 0;color:var(--fog);font-size:12px}
+  .censor{filter:blur(9px);user-select:none;opacity:.55}
+  .net.second{border-top:1px solid var(--line);margin-top:0}
+  .net.second .val{font-size:34px}
+  .net.second .val.censor{color:var(--fog)}
+  .tag-note{font-size:12.5px;color:var(--fog);margin-top:8px}
+  @media (max-width:860px){
+    .scen-in,.pros{grid-template-columns:1fr}
+    .be-grid,.exp{grid-template-columns:1fr}
+    .bar{grid-template-columns:1fr 90px} .bar span{grid-column:1/-1}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="lockup">
+        <div class="mark">DM</div>
+        <div><div class="t1">Direzione Marketing Esterna</div><div class="t2">Simone Iudice</div></div>
+      </div>
+      <div class="eyebrow">Simulatore · Tour operator e agenzie viaggi</div>
+    </div>
+    <h1>Quante prenotazioni servono perché il marketing <em>si ripaghi</em>?</h1>
+    <p class="claim" id="heroSub"></p>
+    <p class="disc"><b>Simulazione, non promessa.</b> Tutti i numeri derivano da ipotesi e da benchmark di altri progetti travel. Nessun risultato è garantito: i valori reali si misurano dal primo mese di campagne.</p>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section class="panel">
+    <div class="panel-head"><div><div class="eyebrow">01 — Il tuo business</div><h2>Partiamo dai tuoi conti.</h2><p class="sub">Due numeri: quanto vale in media una prenotazione e quanto ti resta in tasca.</p></div></div>
+    <div class="grid">
+      <div class="field" style="grid-column:1/-1;min-width:0"><label for="client">Nome agenzia o tour operator</label><input type="text" id="client" placeholder="Es. il nome della tua agenzia"></div>
+      <div class="field"><label for="aov">Valore medio prenotazione</label><input type="number" id="aov" min="0" step="100"><span class="unit">€</span></div>
+      <div class="field"><label for="marginPct">Margine lordo forfettario</label><input type="number" id="marginPct" min="0" max="100" step="1"><span class="unit">%</span></div>
+      <div><label>Margine per prenotazione</label><div class="derived" id="marginEur">—</div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><div class="eyebrow">02 — Investimento</div><h2>Quanto investi, e come.</h2><p class="sub">Primo trimestre di test sulle campagne di lead generation. Il passo successivo si decide sui dati reali.</p></div></div>
+    <div class="grid">
+      <div class="field"><label for="b1">Budget ads mensile</label><input type="number" id="b1" min="0" step="50"><span class="unit">€/m</span></div>
+    </div>
+    <div id="feeBox">
+      <div class="sep"></div>
+      <div class="eyebrow">Direzione marketing</div>
+      <div class="grid" style="margin-top:14px">
+        <div class="field"><label for="fee">Compenso fisso mensile</label><input type="number" id="fee" min="0" step="50"><span class="unit">€/m</span></div>
+        <div class="field"><label for="varPct">Variabile sul margine forfettario</label><input type="number" id="varPct" min="0" max="50" step="0.5"><span class="unit">%</span></div>
+      </div>
+      <label class="toggle" style="margin-top:20px"><input type="checkbox" id="disc"> Primo mese scontato del 40%</label>
+      <p class="tag-note" id="varNote"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head" style="align-items:center">
+      <div><div class="eyebrow">03 — Ipotesi</div><h2>Tre scenari, li muovi tu.</h2><p class="sub" id="modeSub"></p></div>
+      <div class="seg" id="modeSeg"><button type="button" data-v="funnel">Lead e chiusura</button><button type="button" data-v="diretto">Prenotazioni dirette</button></div>
+    </div>
+    <input type="hidden" id="mode">
+    <div class="grid f-funnel" style="margin-bottom:24px;max-width:460px">
+      <div class="field"><label for="close">Lead che diventano prenotazione</label><input type="number" id="close" min="0" max="100" step="0.5"><span class="unit">%</span></div>
+    </div>
+    <div class="scen-in" id="scenIn">
+      <div class="col"><h4>Prudente</h4>
+        <div class="field f-funnel"><label for="cpl1">Costo per lead</label><input type="number" id="cpl1" min="1" step="1"><span class="unit">€</span></div>
+        <div class="field f-diretto"><label for="n1">Prenotazioni · trimestre</label><input type="number" id="n1" min="0" step="0.5"><span class="unit">n.</span></div>
+      </div>
+      <div class="col"><h4>Realistico</h4>
+        <div class="field f-funnel"><label for="cpl2">Costo per lead</label><input type="number" id="cpl2" min="1" step="1"><span class="unit">€</span></div>
+        <div class="field f-diretto"><label for="n2">Prenotazioni · trimestre</label><input type="number" id="n2" min="0" step="0.5"><span class="unit">n.</span></div>
+      </div>
+      <div class="col"><h4>Ottimistico</h4>
+        <div class="field f-funnel"><label for="cpl3">Costo per lead</label><input type="number" id="cpl3" min="1" step="1"><span class="unit">€</span></div>
+        <div class="field f-diretto"><label for="n3">Prenotazioni · trimestre</label><input type="number" id="n3" min="0" step="0.5"><span class="unit">n.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="eyebrow">04 — Punto di pareggio</div>
+    <h2 id="beTitle">Il numero che conta.</h2>
+    <div class="be-grid" style="margin-top:22px">
+      <div><div class="be-num" id="beQ">—</div><p class="prose" id="beText" style="margin-top:14px"></p></div>
+      <div class="be-meta">
+        <div><small id="beInvLab">Investimento primo trimestre</small><b id="beInv">—</b></div>
+        <div><small>Margine netto per prenotazione</small><b id="beNet">—</b></div>
+        <div><small>Una prenotazione copre</small><b id="beOne">—</b></div>
+        <div><small id="beHLab">Lead necessari per il pareggio</small><b id="beH">—</b></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="panel-head" style="margin:44px 0 18px;align-items:center">
+    <div><div class="eyebrow">05 — Gli scenari</div><h2 id="scTitle">Primo trimestre: cosa resta, al netto di tutto.</h2><p class="sub" id="lagNote"></p></div>
+    <button type="button" class="btn-ghost no-print" id="revBtn">Mostra con direzione marketing</button>
+  </div>
+  <input type="hidden" id="rev">
+  <section class="scenarios" id="scenarios"></section>
+
+  <section class="panel">
+    <div class="panel-head"><div><div class="eyebrow">06 — Confronto</div><h2>I tre scenari affiancati.</h2><p class="sub">Primo trimestre.</p></div></div>
+    <div style="overflow-x:auto"><table class="compare" id="compare"></table></div>
+  </section>
+
+  <section class="panel">
+    <div class="eyebrow">07 — Da dove vengono questi numeri</div>
+    <h2>Esperienza reale nel travel, stime prudenti.</h2>
+    <div class="exp" style="margin-top:22px">
+      <div class="big">~40 €<small>di ads per cliente chiuso<br>viaggi di gruppo, pratica ~3.000 €</small></div>
+      <div>
+        <p class="prose">È il risultato reale di un progetto travel che seguo: viaggi di gruppo con un valore medio di circa 3.000 € a pratica. Ogni viaggio è diverso: con scontrini più alti, mete di nicchia o viaggi su misura i contatti costano di più e la decisione richiede più tempo.</p>
+        <p class="prose" style="margin-top:12px">Per questo gli scenari non usano quel dato. Partono da un costo per lead più alto, tra 10 e 25 €, e da una chiusura dell'8% dei lead in prenotazioni, con una gestione dei contatti fatta bene: risposta rapida, follow-up costante, CRM aggiornato. Dopo il primo mese si sostituiscono con i dati reali.</p>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <p class="note">Sono simulazioni, non promesse di risultato.</p>
+    <p class="fine">Calcolate su ipotesi inserite in questa pagina e su benchmark di altri progetti travel. Nessun numero è garantito. I risultati dipendono da stagionalità, mercato, offerta e da una gestione dei contatti fatta bene: risposta rapida, follow-up costante, CRM aggiornato. I tempi di decisione dei viaggiatori possono spostare parte delle conferme al trimestre successivo. Il netto è calcolato sul margine lordo forfettario, non sul fatturato.</p>
+  </section>
+
+  <div class="actions no-print">
+    <button class="btn-primary" id="shareBtn">Copia link con questi numeri</button>
+    <button class="btn-ghost" id="printBtn">Scarica PDF</button>
+    <button class="btn-ghost" id="resetBtn">Ripristina valori</button>
+  </div>
+  <p class="print-only fine" style="text-align:center;margin-top:16px" id="printDate"></p>
+</div>
+</main>
+
+<footer>Direzione Marketing Esterna · Simone Iudice · <a href="https://www.instagram.com/simone_iudice.ads/" target="_blank" rel="noopener">@simone_iudice.ads</a></footer>
+<div class="toast" id="toast">Link copiato</div>
+<aside class="mk no-print" id="mk" aria-hidden="true"></aside>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const ids = ['client','aov','marginPct','b1','fee','varPct','disc','rev','mode','close','cpl1','n1','cpl2','n2','cpl3','n3'];
+  const defaults = {client:'',aov:7400,marginPct:22,b1:500,fee:800,varPct:5,disc:true,
+    rev:'0',mode:'funnel',close:8,cpl1:25,n1:2,cpl2:17,n2:3,cpl3:10,n3:4};
+  const names = ['Prudente','Realistico','Ottimistico'];
+  const WPM = 52/12, M = 3; // mesi del trimestre
+
+  const eur = (v,dec=0) => (v<0?'−':'') + Math.abs(v).toLocaleString('it-IT',{minimumFractionDigits:dec,maximumFractionDigits:dec,useGrouping:'always'}) + ' €';
+  const num = (v,dec=1) => v.toLocaleString('it-IT',{minimumFractionDigits:0,maximumFractionDigits:dec,useGrouping:'always'});
+  const val = id => { const n = parseFloat($(id).value); return isFinite(n) ? n : 0; };
+
+  function read(){
+    const d = {};
+    ids.forEach(id=>{ const el=$(id); d[id] = el.type==='checkbox' ? el.checked : (el.type==='number' ? val(id) : el.value); });
+    d.client = (d.client||'').trim();
+    d.mode = d.mode==='diretto' ? 'diretto' : 'funnel';
+    d.rev = d.rev==='1';
+    d.mS = d.aov*d.marginPct/100;
+    d.vS = d.mS*d.varPct/100;
+    d.ads = d.b1*M;
+    d.fees = d.disc ? d.fee*0.6 + d.fee*(M-1) : d.fee*M;
+    return d;
+  }
+
+  // Primo trimestre, solo campagne di lead generation
+  function sim(d, i){
+    let leads=0, closed;
+    if(d.mode==='funnel'){
+      const cpl=d['cpl'+i];
+      leads = cpl>0 ? d.ads/cpl : 0;
+      closed = leads*d.close/100;           // prenotazioni
+    } else closed = d['n'+i];
+    const revenue = closed*d.aov, margin = closed*d.mS, variable = closed*d.vS;
+    const spend = d.ads + d.fees + variable, net = margin - spend;
+    const netAds = margin - d.ads;
+    return { leads, closed, revenue, margin, variable, spend, net, netAds, mine: d.fees+variable,
+      roi: spend>0 ? net/spend*100 : 0, perSafari: closed>0 ? spend/closed : 0,
+      perEuro: d.ads>0 ? margin/d.ads : 0 };
+  }
+
+  function render(){
+    const d = read();
+    document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===d.mode));
+    document.querySelectorAll('.f-funnel').forEach(e=>e.style.display = d.mode==='funnel'?'':'none');
+    document.querySelectorAll('.f-diretto').forEach(e=>e.style.display = d.mode==='diretto'?'':'none');
+    $('marginEur').textContent = eur(d.mS);
+    $('heroSub').textContent = `Un simulatore da muovere insieme, con i numeri ${d.client ? 'di '+d.client : 'del tuo business'}: quante prenotazioni servono nel primo trimestre per ripagare le campagne e cosa resta al netto di tutto.`;
+    $('varNote').textContent = `Variabile: ${num(d.varPct)}% sul margine forfettario = ${eur(d.vS)} per prenotazione, maturato a prenotazione confermata. Vale anche per estensioni e ri-prenotazioni dello stesso cliente.`;
+    $('modeSub').textContent = d.mode==='funnel'
+      ? `Tre ipotesi di costo per lead, con il ${num(d.close)}% dei lead che diventa una prenotazione. Si sostituiscono con i dati reali dal primo mese.`
+      : 'Inserisci direttamente quante prenotazioni pensi di confermare nel primo trimestre grazie alle campagne.';
+    document.title = (d.client ? d.client+' — ' : '') + 'Simulatore viaggi — Direzione Marketing Esterna';
+
+    const S = [1,2,3].map(i=>sim(d,i));
+
+    // Pareggio: solo ads finché il compenso è nascosto
+    $('feeBox').style.display = d.rev ? '' : 'none';
+    $('revBtn').textContent = d.rev ? 'Nascondi direzione marketing' : 'Mostra con direzione marketing';
+    const netS = d.rev ? d.mS - d.vS : d.mS, inv = d.rev ? d.ads + d.fees : d.ads;
+    const be = netS>0 ? inv/netS : 0, beInt = Math.ceil(be-1e-9);
+    $('beQ').innerHTML = netS>0 ? `${num(be)}<small>prenotazioni nel trimestre</small>` : '—';
+    $('beText').innerHTML = netS>0
+      ? (d.rev
+        ? `Con ${eur(inv)} di investimento nel primo trimestre${d.disc?' (primo mese scontato)':''}, bastano <b>${beInt} prenotazioni</b> per rientrare di tutto: ads, direzione marketing e variabile. Dalla ${beInt+1}ª prenotazione in poi è guadagno.`
+        : `Con ${eur(inv)} di pubblicità nel trimestre, ${beInt<=1?'basta <b>1 prenotazione</b>':'bastano <b>'+beInt+' prenotazioni</b>'} per ripagare tutta la spesa in ads. Il resto è margine.`)
+      : 'Inserisci valore e margine della prenotazione.';
+    $('beInvLab').textContent = d.rev ? 'Investimento totale trimestre' : 'Investimento ads trimestre';
+    $('beInv').textContent = eur(inv);
+    $('beNet').textContent = eur(netS);
+    $('beOne').textContent = inv>0 ? num(Math.min(netS/inv*100,999),0)+'% del trimestre' : '—';
+    $('beH').textContent = (d.close>0 && netS>0) ? num(be/(d.close/100),0)+' lead' : '—';
+
+    // Scenari
+    $('lagNote').textContent = d.mode==='funnel' ? `Su 100 lead, ${num(d.close)} diventano prenotazioni: circa 1 ogni ${num(100/d.close,0)} lead.` : 'Prenotazioni inserite direttamente.';
+    $('scenarios').innerHTML = S.map((r,k)=>`
+      <article class="sc ${k===1?'feat':''}">
+        <div class="sc-head">
+          <div class="idx"><span class="eyebrow">Scenario 0${k+1}</span><span class="pill">${d.mode==='funnel' ? eur(d['cpl'+(k+1)])+' / lead' : num(d['n'+(k+1)])+' prenotazioni'}</span></div>
+          <div class="name">${names[k]}</div>
+        </div>
+        <div class="sc-body">
+          <div class="row"><span>Budget ads (3 mesi)</span><b>${eur(d.ads)}</b></div>
+          ${d.mode==='funnel'?`<div class="row"><span>Lead da campagne</span><b>${num(r.leads,0)}</b></div>`:''}
+          <div class="row"><span>Prenotazioni</span><b>${num(r.closed)}</b></div>
+          <div class="row"><span>Fatturato</span><b>${eur(r.revenue)}</b></div>
+          <div class="row"><span>Margine lordo</span><b>${eur(r.margin)}</b></div>
+          <div class="row minus"><span>Investimento ads</span><b>${eur(-d.ads)}</b></div>
+        </div>
+        <div class="net ${r.netAds<0?'neg':''}">
+          <div class="eyebrow">Margine dopo le ads · primo trimestre</div>
+          <div class="val">${eur(r.netAds)}</div>
+          <div class="year">Margine lordo meno investimento pubblicitario</div>
+        </div>
+        <div class="net second ${d.rev && r.net<0?'neg':''}">
+          <div class="eyebrow">Netto con direzione marketing</div>
+          <div class="val ${d.rev?'':'censor'}">${d.rev ? eur(r.net) : '0.000 €'}</div>
+          <div class="year">${d.rev ? `Dopo ${eur(d.fees)} di fisso e ${eur(r.variable)} di variabile` : 'Lo vediamo insieme tra un momento'}</div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><small>Costo ads per prenotazione</small><b>${r.closed>0?eur(d.ads/r.closed):'—'}</b></div>
+          <div class="kpi"><small>${d.rev?'Costo marketing per prenotazione':'Lead per prenotazione'}</small><b>${d.rev ? (r.closed>0?eur(r.perSafari):'—') : (d.close>0?num(100/d.close,0):'—')}</b></div>
+          <div class="kpi"><small>${d.rev?'ROI sul marketing':'ROI sulle ads'}</small><b>${d.rev ? num(r.roi,0) : num(d.ads>0?r.netAds/d.ads*100:0,0)}%</b></div>
+          <div class="kpi"><small>Margine per 1 € di ads</small><b>${eur(r.perEuro,2)}</b></div>
+        </div>
+      </article>`).join('');
+
+    // Tabella
+    const rows = [['Prenotazioni', r=>num(r.closed)]];
+    if(d.mode==='funnel') rows.unshift(['Lead da campagne', r=>num(r.leads,0)]);
+    rows.push(['Fatturato', r=>eur(r.revenue)],['Margine lordo', r=>eur(r.margin)],['Investimento ads', r=>eur(-d.ads)]);
+    let html = '<tr><th></th>'+names.map(n=>`<th>${n}</th>`).join('')+'</tr>';
+    rows.forEach(([l,f])=>{ html += `<tr><td>${l}</td>${S.map(r=>`<td>${f(r)}</td>`).join('')}</tr>`; });
+    html += `<tr class="total"><td>Margine dopo le ads</td>${S.map(r=>`<td class="${r.netAds<0?'neg':'pos'}">${eur(r.netAds)}</td>`).join('')}</tr>`;
+    html += `<tr><td>Direzione marketing (fisso + variabile)</td>${S.map(r=>`<td>${d.rev?eur(-r.mine):'<span class="censor">0.000 €</span>'}</td>`).join('')}</tr>`;
+    html += `<tr class="total"><td>Netto con direzione marketing</td>${S.map(r=>`<td class="${d.rev?(r.net<0?'neg':'pos'):''}">${d.rev?eur(r.net):'<span class="censor">0.000 €</span>'}</td>`).join('')}</tr>`;
+    $('compare').innerHTML = html;
+
+    $('printDate').textContent = 'Simulazione del '+new Date().toLocaleDateString('it-IT')+(d.client?' per '+d.client:'')+' · Direzione Marketing Esterna · Simone Iudice';
+    renderMk(d,S);
+    saveHash();
+  }
+
+  function renderMk(d,S){
+    $('mk').innerHTML = `<h6>Vista marketer · premi M per chiudere</h6>
+      <table>${S.map((r,k)=>`<tr><td>${names[k]} · trimestre</td><td>${eur(r.mine)}</td></tr>`).join('')}
+      <tr><td>€/ora realistico (60 h)</td><td>${eur(S[1].mine/60)}</td></tr></table>
+      <p>Fisso + variabile. Non compare nel link condiviso né nel PDF.</p>`;
+  }
+
+  function saveHash(){ try{ const p=new URLSearchParams(); ids.forEach(id=>{ const el=$(id); p.set(id, el.type==='checkbox'?(el.checked?1:0):el.value); }); history.replaceState(null,'','#'+p.toString()); }catch(e){} }
+  function loadHash(){
+    let p; try{ p=new URLSearchParams(location.hash.slice(1)); }catch(e){ p=new URLSearchParams(); }
+    ids.forEach(id=>{ const el=$(id); const v=p.has(id)?p.get(id):defaults[id];
+      if(el.type==='checkbox') el.checked=(v===true||v==='1'||v==='true'); else el.value=v; });
+  }
+  function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); }
+
+  ids.forEach(id=>$(id).addEventListener('input',render));
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.addEventListener('click',()=>{ $('mode').value=b.dataset.v; render(); }));
+  $('revBtn').addEventListener('click',()=>{ $('rev').value = $('rev').value==='1' ? '0' : '1'; render(); if($('rev').value==='1') $('scenarios').scrollIntoView({behavior:'smooth',block:'start'}); });
+  document.addEventListener('keydown',e=>{
+    const tag=(e.target.tagName||'').toLowerCase();
+    if((e.key==='m'||e.key==='M') && tag!=='input' && tag!=='textarea' && !e.metaKey && !e.ctrlKey) $('mk').classList.toggle('show');
+  });
+  $('shareBtn').addEventListener('click',()=>{
+    const url=location.href;
+    const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Link copiato'); }catch(e){ toast('Copia il link dalla barra degli indirizzi'); } };
+    try{ if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(()=>toast('Link copiato'),fb); else fb(); }catch(e){ fb(); }
+  });
+  $('printBtn').addEventListener('click',()=>{ $('mk').classList.remove('show'); window.print(); });
+  $('resetBtn').addEventListener('click',()=>{ try{ history.replaceState(null,'',location.pathname); }catch(e){} loadHash(); render(); });
+  loadHash(); render();
+})();
+</script>
+</body>
+</html>
