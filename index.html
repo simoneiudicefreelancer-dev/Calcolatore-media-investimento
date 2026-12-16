@@ -247,10 +247,10 @@
       <div class="eyebrow">Direzione marketing</div>
       <div class="grid" style="margin-top:14px">
         <div class="field"><label for="fee">Compenso fisso mensile</label><input type="number" id="fee" min="0" step="50"><span class="unit">€/m</span></div>
-        <div class="field" style="display:none"><label for="varPct">Variabile sul margine forfettario</label><input type="number" id="varPct" min="0" max="50" step="0.5"><span class="unit">%</span></div>
+        <div class="field"><label for="varPct">Percentuale sul margine (facoltativa)</label><input type="number" id="varPct" min="0" max="50" step="0.5"><span class="unit">%</span></div>
       </div>
       <label class="toggle" style="margin-top:20px;display:none"><input type="checkbox" id="disc"> Primo mese scontato del 40%</label>
-      <p class="tag-note" id="varNote" style="display:none"></p>
+      <p class="tag-note" id="varNote"></p>
     </div>
   </section>
 
@@ -382,7 +382,8 @@
     document.querySelectorAll('.f-diretto').forEach(e=>e.style.display = d.mode==='diretto'?'':'none');
     $('marginEur').textContent = eur(d.mS);
     $('heroSub').textContent = `Un simulatore da muovere insieme, con i numeri ${d.client ? 'di '+d.client : 'del tuo business'}: quante prenotazioni servono nel primo trimestre per ripagare le campagne e cosa resta al netto di tutto.`;
-    $('varNote').textContent = `Variabile: ${num(d.varPct)}% sul margine forfettario = ${eur(d.vS)} per prenotazione, maturato a prenotazione confermata. Vale anche per estensioni e ri-prenotazioni dello stesso cliente.`;
+    $('varNote').style.display = d.varPct>0 ? '' : 'none';
+    $('varNote').textContent = `Percentuale: ${num(d.varPct)}% sul margine = ${eur(d.vS)} per prenotazione, maturato a prenotazione confermata. Vale anche per estensioni e ri-prenotazioni dello stesso cliente.`;
     $('modeSub').textContent = d.mode==='funnel'
       ? `Tre ipotesi di costo per lead, con ${num(d.close)} lead su 100 che diventano prenotazioni. Si sostituiscono con i dati reali dal primo mese.`
       : 'Inserisci direttamente quante prenotazioni pensi di confermare nel primo trimestre grazie alle campagne.';
@@ -398,7 +399,7 @@
     $('beQ').innerHTML = netS>0 ? `${num(be)}<small>prenotazioni nel trimestre</small>` : '—';
     $('beText').innerHTML = netS>0
       ? (d.rev
-        ? `Con ${eur(inv)} di investimento nel primo trimestre${d.disc?' (primo mese scontato)':''}, bastano <b>${beInt} prenotazioni</b> per rientrare di tutto: ads e direzione marketing. Dalla ${beInt+1}ª prenotazione in poi è guadagno.`
+        ? `Con ${eur(inv)} di investimento nel primo trimestre${d.disc?' (primo mese scontato)':''}, bastano <b>${beInt} prenotazioni</b> per rientrare di tutto: ads e direzione marketing${d.varPct>0 ? ' (fisso e percentuale)' : ''}. Dalla ${beInt+1}ª prenotazione in poi è guadagno.`
         : `Con ${eur(inv)} di pubblicità nel trimestre, ${beInt<=1?'basta <b>1 prenotazione</b>':'bastano <b>'+beInt+' prenotazioni</b>'} per ripagare tutta la spesa in ads. Il resto è margine.`)
       : 'Inserisci valore e margine della prenotazione.';
     $('beInvLab').textContent = d.rev ? 'Investimento totale trimestre' : 'Investimento ads trimestre';
@@ -431,7 +432,7 @@
         <div class="net second ${d.rev && r.net<0?'neg':''}">
           <div class="eyebrow">Netto con direzione marketing</div>
           <div class="val ${d.rev?'':'censor'}">${d.rev ? eur(r.net) : '0.000 €'}</div>
-          <div class="year">${d.rev ? `Dopo ${eur(d.fees)} di direzione marketing nel trimestre` : 'Lo vediamo insieme tra un momento'}</div>
+          <div class="year">${d.rev ? `Dopo ${eur(d.fees)} di fisso${d.varPct>0 ? ' e '+eur(r.variable)+' di percentuale' : ''} nel trimestre` : 'Lo vediamo insieme tra un momento'}</div>
         </div>
         <div class="kpis">
           <div class="kpi"><small>Costo ads per prenotazione</small><b>${r.closed>0?eur(d.ads/r.closed):'—'}</b></div>
