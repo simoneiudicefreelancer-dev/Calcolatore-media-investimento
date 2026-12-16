@@ -247,10 +247,10 @@
       <div class="eyebrow">Direzione marketing</div>
       <div class="grid" style="margin-top:14px">
         <div class="field"><label for="fee">Compenso fisso mensile</label><input type="number" id="fee" min="0" step="50"><span class="unit">€/m</span></div>
-        <div class="field"><label for="varPct">Variabile sul margine forfettario</label><input type="number" id="varPct" min="0" max="50" step="0.5"><span class="unit">%</span></div>
+        <div class="field" style="display:none"><label for="varPct">Variabile sul margine forfettario</label><input type="number" id="varPct" min="0" max="50" step="0.5"><span class="unit">%</span></div>
       </div>
-      <label class="toggle" style="margin-top:20px"><input type="checkbox" id="disc"> Primo mese scontato del 40%</label>
-      <p class="tag-note" id="varNote"></p>
+      <label class="toggle" style="margin-top:20px;display:none"><input type="checkbox" id="disc"> Primo mese scontato del 40%</label>
+      <p class="tag-note" id="varNote" style="display:none"></p>
     </div>
   </section>
 
@@ -337,7 +337,7 @@
 (function(){
   const $ = id => document.getElementById(id);
   const ids = ['client','aov','marginPct','b1','fee','varPct','disc','rev','mode','close','cpl1','n1','cpl2','n2','cpl3','n3'];
-  const defaults = {client:'',aov:7400,marginPct:22,b1:500,fee:800,varPct:5,disc:true,
+  const defaults = {client:'',aov:7400,marginPct:22,b1:500,fee:700,varPct:0,disc:false,
     rev:'0',mode:'funnel',close:8,cpl1:25,n1:2,cpl2:17,n2:3,cpl3:10,n3:4};
   const names = ['Prudente','Realistico','Ottimistico'];
   const WPM = 52/12, M = 3; // mesi del trimestre
@@ -384,7 +384,7 @@
     $('heroSub').textContent = `Un simulatore da muovere insieme, con i numeri ${d.client ? 'di '+d.client : 'del tuo business'}: quante prenotazioni servono nel primo trimestre per ripagare le campagne e cosa resta al netto di tutto.`;
     $('varNote').textContent = `Variabile: ${num(d.varPct)}% sul margine forfettario = ${eur(d.vS)} per prenotazione, maturato a prenotazione confermata. Vale anche per estensioni e ri-prenotazioni dello stesso cliente.`;
     $('modeSub').textContent = d.mode==='funnel'
-      ? `Tre ipotesi di costo per lead, con il ${num(d.close)}% dei lead che diventa una prenotazione. Si sostituiscono con i dati reali dal primo mese.`
+      ? `Tre ipotesi di costo per lead, con ${num(d.close)} lead su 100 che diventano prenotazioni. Si sostituiscono con i dati reali dal primo mese.`
       : 'Inserisci direttamente quante prenotazioni pensi di confermare nel primo trimestre grazie alle campagne.';
     document.title = (d.client ? d.client+' — ' : '') + 'Simulatore viaggi — Direzione Marketing Esterna';
 
@@ -398,7 +398,7 @@
     $('beQ').innerHTML = netS>0 ? `${num(be)}<small>prenotazioni nel trimestre</small>` : '—';
     $('beText').innerHTML = netS>0
       ? (d.rev
-        ? `Con ${eur(inv)} di investimento nel primo trimestre${d.disc?' (primo mese scontato)':''}, bastano <b>${beInt} prenotazioni</b> per rientrare di tutto: ads, direzione marketing e variabile. Dalla ${beInt+1}ª prenotazione in poi è guadagno.`
+        ? `Con ${eur(inv)} di investimento nel primo trimestre${d.disc?' (primo mese scontato)':''}, bastano <b>${beInt} prenotazioni</b> per rientrare di tutto: ads e direzione marketing. Dalla ${beInt+1}ª prenotazione in poi è guadagno.`
         : `Con ${eur(inv)} di pubblicità nel trimestre, ${beInt<=1?'basta <b>1 prenotazione</b>':'bastano <b>'+beInt+' prenotazioni</b>'} per ripagare tutta la spesa in ads. Il resto è margine.`)
       : 'Inserisci valore e margine della prenotazione.';
     $('beInvLab').textContent = d.rev ? 'Investimento totale trimestre' : 'Investimento ads trimestre';
@@ -431,7 +431,7 @@
         <div class="net second ${d.rev && r.net<0?'neg':''}">
           <div class="eyebrow">Netto con direzione marketing</div>
           <div class="val ${d.rev?'':'censor'}">${d.rev ? eur(r.net) : '0.000 €'}</div>
-          <div class="year">${d.rev ? `Dopo ${eur(d.fees)} di fisso e ${eur(r.variable)} di variabile` : 'Lo vediamo insieme tra un momento'}</div>
+          <div class="year">${d.rev ? `Dopo ${eur(d.fees)} di direzione marketing nel trimestre` : 'Lo vediamo insieme tra un momento'}</div>
         </div>
         <div class="kpis">
           <div class="kpi"><small>Costo ads per prenotazione</small><b>${r.closed>0?eur(d.ads/r.closed):'—'}</b></div>
@@ -448,7 +448,7 @@
     let html = '<tr><th></th>'+names.map(n=>`<th>${n}</th>`).join('')+'</tr>';
     rows.forEach(([l,f])=>{ html += `<tr><td>${l}</td>${S.map(r=>`<td>${f(r)}</td>`).join('')}</tr>`; });
     html += `<tr class="total"><td>Margine dopo le ads</td>${S.map(r=>`<td class="${r.netAds<0?'neg':'pos'}">${eur(r.netAds)}</td>`).join('')}</tr>`;
-    html += `<tr><td>Direzione marketing (fisso + variabile)</td>${S.map(r=>`<td>${d.rev?eur(-r.mine):'<span class="censor">0.000 €</span>'}</td>`).join('')}</tr>`;
+    html += `<tr><td>Direzione marketing</td>${S.map(r=>`<td>${d.rev?eur(-r.mine):'<span class="censor">0.000 €</span>'}</td>`).join('')}</tr>`;
     html += `<tr class="total"><td>Netto con direzione marketing</td>${S.map(r=>`<td class="${d.rev?(r.net<0?'neg':'pos'):''}">${d.rev?eur(r.net):'<span class="censor">0.000 €</span>'}</td>`).join('')}</tr>`;
     $('compare').innerHTML = html;
 
